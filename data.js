@@ -53,6 +53,12 @@ const TROLLS = [
   { text: "語尾に「にゃん」をつける", rarity: "R", cat: 3 },
   { text: "ASMR風に囁きながら喋る", rarity: "SR", cat: 3 },
   { text: "全ての発言を早口で喋る", rarity: "N", cat: 3 },
+  { text: "ドラえもんの声真似をする", rarity: "SR", cat: 3 },
+  { text: "スティッチの声真似をする", rarity: "SR", cat: 3 },
+  { text: "ハローキティの声真似をする", rarity: "SR", cat: 3 },
+  { text: "大蛇丸の声真似をする", rarity: "SR", cat: 3 },
+  { text: "クレヨンしんちゃんの声真似をする", rarity: "SR", cat: 3 },
+  { text: "マイメロディの声真似をする", rarity: "SR", cat: 3 },
   // キャラなりきり
   { text: "メンヘラ彼女になりきる", rarity: "SSR", cat: 4 },
   { text: "厨二病になりきる", rarity: "SR", cat: 4 },
