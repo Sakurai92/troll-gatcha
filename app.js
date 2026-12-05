@@ -3,7 +3,7 @@
   const STORE = "chaosdraft";
   let state = JSON.parse(localStorage.getItem(STORE + "2") || "null") || {
     names: ["", "", "", "", ""], exempt: [false, false, false, false, false],
-    mode: "normal", count: 2, cats: [true, true, true, true, true, true], result: null,
+    mode: "normal", count: 2, boost: 0, cats: [true, true, true, true, true, true], result: null,
   };
   const save = () => localStorage.setItem(STORE + "2", JSON.stringify(state));
 
@@ -23,11 +23,13 @@
 
   // ---- 乱数ユーティリティ ----
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pickRarity = () => {
-    const total = Object.values(RARITY).reduce((s, r) => s + r.weight, 0);
+  // high=true なら SSR / UR だけから抽選（確定枠）
+  const pickRarity = (high) => {
+    const entries = Object.entries(RARITY).filter(([k]) => !high || k === "SSR" || k === "UR");
+    const total = entries.reduce((s, [, r]) => s + r.weight, 0);
     let x = Math.random() * total;
-    for (const [k, r] of Object.entries(RARITY)) { if ((x -= r.weight) < 0) return k; }
-    return "normal";
+    for (const [k, r] of entries) { if ((x -= r.weight) < 0) return k; }
+    return entries[0][0];
   };
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
   // UR：カテゴリの違う2種類を同時適用。半分の確率で「喋り方/テンション × キャラなりきり」の事故コンボ
@@ -44,12 +46,12 @@
     }
     return { rarity: "UR", parts: [a, b], text: `${a.text} ＋ ${b.text}` };
   };
-  const pickTrolls = (n) => {
+  const pickTrolls = (n, high = 0) => {
     const pool = TROLLS.filter((t) => state.cats[t.cat]);
     const used = new Set(), out = [];
     let guard = 0;
     while (out.length < n && guard++ < 1000) {
-      const r = pickRarity();
+      const r = pickRarity(out.length < high && guard < 300); // SSR以上が足りなければ通常抽選に戻す
       const avail = pool.filter((t) => !used.has(t.text));
       let t;
       if (r === "UR") t = makeUR(avail);
@@ -73,7 +75,7 @@
       targets = shuffle(eligible).slice(0, Math.min(state.count, eligible.length));
     }
     if (!state.cats.some(Boolean)) { alert("カテゴリを1つ以上選んでください"); return false; }
-    const trolls = pickTrolls(targets.length);
+    const trolls = pickTrolls(targets.length, Math.min(state.boost || 0, targets.length));
     state.result = {
       mode: state.mode,
       players: names.map((name, i) => {
@@ -95,6 +97,7 @@
       </div>`).join("");
     document.querySelector(`input[name=mode][value=${state.mode}]`).checked = true;
     $("#trollCount").value = state.count;
+    $("#boost").value = state.boost || 0;
     $("#cats").innerHTML = CATEGORIES.map((c) => `<label class="toggle"><input type="checkbox" data-cat="${c.id}" ${state.cats[c.id] ? "checked" : ""}>${c.name}${c.control ? "（カスタム向け）" : ""}</label>`).join("");
     syncMode();
   }
@@ -217,6 +220,7 @@
     if (t.dataset.ex !== undefined) state.exempt[+t.dataset.ex] = t.checked;
     if (t.name === "mode") { state.mode = t.value; syncMode(); }
     if (t.id === "trollCount") state.count = +t.value;
+    if (t.id === "boost") state.boost = +t.value;
     if (t.dataset.cat !== undefined) state.cats[+t.dataset.cat] = t.checked;
     save();
   });
