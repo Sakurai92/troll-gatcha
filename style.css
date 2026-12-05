@@ -80,6 +80,7 @@ select{background:var(--bg);color:var(--text);border:1px solid var(--line);borde
 .tag.type{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .card.r-SSR{border-color:var(--accent);box-shadow:0 0 24px #ffd23f40}
 .card.r-UR{border-color:#ff6bd6;box-shadow:0 0 32px #ff6bd680}
+.option.boost label{color:#ff8a5c;font-weight:700}
 .plus{color:#ff6bd6;font-weight:900}
 #cats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
 .troll-list li.group{background:none;border:0;margin-top:18px;font-weight:700;display:block}

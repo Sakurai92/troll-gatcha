@@ -52,6 +52,15 @@
         </label>
         <small>「免除」にした人は抽選対象から外れます。</small>
       </div>
+      <div class="option boost">
+        <label>🔥 SSR以上確定
+          <select id="boost">
+            <option value="0">なし</option><option value="1">1人</option><option value="2">2人</option>
+            <option value="3">3人</option><option value="4">4人</option><option value="5">5人</option>
+          </select>
+        </label>
+        <small>縛りを受ける人のうち、指定人数はSSRかURが確定します（SSR 90% / UR 10%）。縛りを受ける人数より多い場合は全員確定。人狼モードでは1人以上で人狼がSSR以上確定。</small>
+      </div>
       <div class="option">使うカテゴリ
         <div id="cats"></div>
         <small>操作縛りは全員が同意したカスタムマッチで遊ぶ前提です。</small>
@@ -84,7 +93,7 @@
       <li>人狼モードでは、各自が自分のカードの「確認」を押して、こっそり縛りを確認します。</li>
       <li>結果は画像で保存したり、Xにシェアしたりできます。</li>
     </ol>
-    <p>強度は N 40% / R 30% / SR 20% / SSR 9% / UR 1%。URはカテゴリの違う2つのトロールが同時にかかります。</p>
+    <p>強度は N 40% / R 30% / SR 20% / SSR 9% / UR 1%。「SSR以上確定」を設定すると、指定人数はSSRかURが確定します。URはカテゴリの違う2つのトロールが同時にかかります。</p>
     <p>操作縛りは全員が同意したカスタムマッチ前提です。苦手なカテゴリはメンバー登録画面で外せます。</p>
   </section>
 
