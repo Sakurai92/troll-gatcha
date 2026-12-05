@@ -2,7 +2,9 @@
   --bg:#14111f; --bg2:#1e1a2e; --line:#352f4d; --text:#ece9f7; --muted:#9c96b8;
   --accent:#ffd23f; --accent2:#7c5cff; --radius:14px;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+button,label,a{touch-action:manipulation}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:
   radial-gradient(circle at 10% 0%,#2a1f55 0,transparent 40%),
   radial-gradient(circle at 100% 100%,#3a1d3f 0,transparent 40%),var(--bg);
@@ -92,4 +94,46 @@ select{background:var(--bg);color:var(--text);border:1px solid var(--line);borde
 
 .site-foot{text-align:center;color:var(--muted);font-size:13px;padding:24px}
 .site-foot p{font-size:11px;margin:6px 0 0}
-@media (max-width:560px){.modes{grid-template-columns:1fr}.prow{flex-wrap:wrap}}
+@media (max-width:560px){
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .site-head{padding:12px 16px;position:sticky;top:0;z-index:10;background:#14111fe6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .logo{font-size:18px}
+  .site-head nav a{margin-left:14px;font-size:13px;white-space:nowrap}
+  main{width:100%;padding:12px 14px 40px}
+  .hero{padding-top:16px}
+  .hero h1{font-size:34px}
+  .lead{font-size:14px}
+  .steps{margin-top:32px;gap:10px}
+  .steps li{padding:14px;display:flex;gap:12px;align-items:center;text-align:left}
+  .steps li::before{margin:0;flex:none}
+  .page-title{font-size:24px;margin:6px 0 16px}
+  .panel{padding:16px}
+  .modes{grid-template-columns:1fr 1fr;gap:8px}
+  .mode span{padding:12px;font-size:12px}
+  select{font-size:16px;padding:6px 10px}
+  #cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #cats .toggle{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--text);white-space:normal}
+  #cats .toggle input{width:18px;height:18px;flex:none}
+  .prow{padding:8px 10px;gap:8px}
+  .prow .no{font-size:18px;width:26px}
+  .prow input[type=text]{font-size:16px;padding:12px 10px;min-width:0}
+  .prow .toggle{flex-direction:column;gap:2px;font-size:10px}
+  .prow .toggle input{width:20px;height:20px}
+  .sticky-cta{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#14111f 30%);margin-top:8px}
+  .btn.big{width:100%;margin:0;padding:16px}
+  /* 結果カードは横並びのリスト型に */
+  .cards{grid-template-columns:1fr;gap:10px}
+  .card{display:grid;grid-template-columns:64px 1fr;grid-template-areas:"av info" "av troll";column-gap:14px;text-align:left;padding:14px;align-items:center}
+  .card .avatar{grid-area:av;width:64px;height:64px;font-size:24px;margin:0;align-self:start}
+  .card .info{grid-area:info}
+  .card .bottom{grid-area:troll;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+  .card hr{display:none}
+  .card .agent{font-size:18px;display:inline}
+  .card .role{display:inline;margin-left:6px}
+  .card .pname{font-size:12px}
+  .card .troll{font-size:15px}
+  .result-actions{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:12px;background:linear-gradient(transparent,#14111f 25%)}
+  .result-actions .btn{padding:12px 2px;font-size:12px;text-align:center;border-radius:12px;white-space:nowrap}
+  .troll-list li{font-size:14px;padding:10px 12px}
+  .site-foot{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+}
