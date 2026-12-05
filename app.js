@@ -121,10 +121,10 @@
         <div class="avatar" style="background:${role.color}">${p.agent.icon
           ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" onerror="this.replaceWith('${esc([...p.agent.name][0])}')">`
           : esc([...p.agent.name][0])}</div>
-        <div class="pname">${esc(p.name)}</div>
+        <div class="info"><div class="pname">${esc(p.name)}</div>
         <div class="agent">${esc(p.agent.name)}</div>
-        <div class="role">${role.label}</div>
-        <hr>${bottom}</div>`;
+        <div class="role">${role.label}</div></div>
+        <hr><div class="bottom">${bottom}</div></div>`;
     }).join("");
   }
   const catName = (t) => t.parts ? t.parts.map((x) => CATEGORIES[x.cat].name).join("×") : CATEGORIES[t.cat].name;
