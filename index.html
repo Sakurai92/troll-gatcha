@@ -9,7 +9,7 @@
 <body>
 <header class="site-head">
   <a href="#/" class="logo">CHAOS<span>DRAFT</span></a>
-  <nav><a href="#/how">遊び方</a><a href="#/list">縛り一覧</a></nav>
+  <nav><a href="#/how">遊び方</a><a href="#/list">トロール一覧</a></nav>
 </header>
 
 <main id="app">
@@ -48,6 +48,10 @@
         </label>
         <small>「免除」にした人は抽選対象から外れます。</small>
       </div>
+      <div class="option">使うカテゴリ
+        <div id="cats"></div>
+        <small>操作縛りは全員が同意したカスタムマッチで遊ぶ前提です。</small>
+      </div>
     </div>
     <p class="hint">名前は空欄でもOK（「プレイヤー1」〜として扱います）。</p>
     <div id="players"></div>
@@ -76,19 +80,20 @@
       <li>人狼モードでは、各自が自分のカードの「確認」を押して、こっそり縛りを確認します。</li>
       <li>結果は画像で保存したり、Xにシェアしたりできます。</li>
     </ol>
-    <p>縛りのレア度：ノーマル 50% / レア 30% / 激レア 15% / 伝説 5%</p>
-    <p>「カスタム専用」は全体チャットを使うので、カスタムマッチで遊んでください。</p>
+    <p>強度は N 40% / R 30% / SR 20% / SSR 9% / UR 1%。URはカテゴリの違う2つのトロールが同時にかかります。</p>
+    <p>操作縛りは全員が同意したカスタムマッチ前提です。苦手なカテゴリはメンバー登録画面で外せます。</p>
   </section>
 
   <!-- 一覧 -->
   <section data-page="/list" class="page">
-    <h2 class="page-title">縛り一覧</h2>
+    <h2 class="page-title">トロール一覧</h2>
+    <ul id="rarityTable" class="troll-list"></ul>
     <ul id="trollList" class="troll-list"></ul>
   </section>
 </main>
 
 <footer class="site-foot">
-  <a href="#/">トップ</a> ・ <a href="#/list">縛り一覧</a> ・ <a href="#/how">遊び方</a>
+  <a href="#/">トップ</a> ・ <a href="#/list">トロール一覧</a> ・ <a href="#/how">遊び方</a>
   <p>非公式のファンメイドツールです。ゲーム名・エージェント名は各権利者に帰属します。</p>
 </footer>
 
