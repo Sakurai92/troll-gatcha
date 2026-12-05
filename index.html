@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAOS DRAFT｜縛りプレイガチャ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <a href="#/" class="logo">CHAOS<span>DRAFT</span></a>
+  <nav><a href="#/how">遊び方</a><a href="#/list">トロール一覧</a></nav>
+</header>
+
+<main id="app">
+  <!-- トップ -->
+  <section data-page="/" class="page hero">
+    <p class="eyebrow">5人パーティ向け ランダム縛りジェネレーター</p>
+    <h1>今日の試合、<br><em>運に任せよう。</em></h1>
+    <p class="lead">メンバー5人の名前を入れてボタンを押すだけ。使うエージェントと、ちょっと困る「縛り」を抽選します。</p>
+    <div class="actions">
+      <a class="btn primary" href="#/entry">はじめる</a>
+      <a class="btn ghost" href="#/how">遊び方を見る</a>
+    </div>
+    <ol class="steps">
+      <li><b>メンバー登録</b>5人の名前を入力</li>
+      <li><b>抽選</b>エージェントと縛りが決まる</li>
+      <li><b>シェア</b>結果を画像で保存・投稿</li>
+    </ol>
+  </section>
+
+  <!-- 名前入力 -->
+  <section data-page="/entry" class="page">
+    <h2 class="page-title">メンバー登録</h2>
+    <div class="panel">
+      <h3>モード</h3>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" value="normal" checked>
+          <span><b>オープン</b>全員の縛りを公開して抽選</span></label>
+        <label class="mode"><input type="radio" name="mode" value="wolf">
+          <span><b>人狼</b>1人だけに秘密の縛り。誰か当てよう</span></label>
+      </div>
+      <div class="option" id="countOpt">
+        <label>縛りを受ける人数
+          <select id="trollCount">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+        <small>「免除」にした人は抽選対象から外れます。</small>
+      </div>
+      <div class="option">使うカテゴリ
+        <div id="cats"></div>
+        <small>操作縛りは全員が同意したカスタムマッチで遊ぶ前提です。</small>
+      </div>
+    </div>
+    <p class="hint">名前は空欄でもOK（「プレイヤー1」〜として扱います）。</p>
+    <div id="players"></div>
+    <button class="btn primary big" id="rollBtn">抽選する</button>
+  </section>
+
+  <!-- 結果 -->
+  <section data-page="/result" class="page">
+    <h2 class="page-title">抽選結果</h2>
+    <div id="cards" class="cards"></div>
+    <div class="actions">
+      <button class="btn primary" id="saveBtn">画像で保存</button>
+      <button class="btn primary" id="shareBtn">Xでシェア</button>
+      <button class="btn primary" id="againBtn">もう一回</button>
+      <a class="btn ghost" href="#/entry">メンバー変更</a>
+    </div>
+  </section>
+
+  <!-- 遊び方 -->
+  <section data-page="/how" class="page prose">
+    <h2 class="page-title">遊び方</h2>
+    <ol>
+      <li>「はじめる」からメンバー5人の名前を入力します。</li>
+      <li>モードを選びます。<b>オープン</b>は指定人数に縛りを公開で割り当て、<b>人狼</b>は1人だけに秘密の縛りを割り当てます。</li>
+      <li>縛りを受けたくない人は「免除」をオンにしてください（オープンのみ）。</li>
+      <li>人狼モードでは、各自が自分のカードの「確認」を押して、こっそり縛りを確認します。</li>
+      <li>結果は画像で保存したり、Xにシェアしたりできます。</li>
+    </ol>
+    <p>強度は N 40% / R 30% / SR 20% / SSR 9% / UR 1%。URはカテゴリの違う2つのトロールが同時にかかります。</p>
+    <p>操作縛りは全員が同意したカスタムマッチ前提です。苦手なカテゴリはメンバー登録画面で外せます。</p>
+  </section>
+
+  <!-- 一覧 -->
+  <section data-page="/list" class="page">
+    <h2 class="page-title">トロール一覧</h2>
+    <ul id="rarityTable" class="troll-list"></ul>
+    <ul id="trollList" class="troll-list"></ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <a href="#/">トップ</a> ・ <a href="#/list">トロール一覧</a> ・ <a href="#/how">遊び方</a>
+  <p>非公式のファンメイドツールです。ゲーム名・エージェント名は各権利者に帰属します。</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
