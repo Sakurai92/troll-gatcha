@@ -71,6 +71,11 @@ select{background:var(--bg);color:var(--text);border:1px solid var(--line);borde
 .tag.normal{background:#4b4566;color:#fff}
 .tag.rare{background:var(--accent2);color:#fff}
 .tag.epic{background:linear-gradient(90deg,var(--accent),#ff6b6b);color:#1a1530}
+.tag.legend{background:linear-gradient(90deg,#ff6bd6,#7c5cff,#4cc9f0);color:#fff}
+.tag.type{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.card.legend{border-color:#ff6bd6;box-shadow:0 0 28px #ff6bd660}
+.troll-list li.group{background:none;border:0;margin-top:18px;font-weight:700}
+.troll-list .grow{flex:1}
 .card.epic{border-color:var(--accent);box-shadow:0 0 24px #ffd23f40}
 .reveal{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}
 

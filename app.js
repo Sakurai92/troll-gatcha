@@ -87,12 +87,14 @@
         <hr>${bottom}</div>`;
     }).join("");
   }
-  const trollHTML = (t) => `<span class="tag ${t.rarity}">${RARITY[t.rarity].label}</span><div class="troll">${esc(t.text)}</div>`;
+  const trollHTML = (t) => `<span class="tag ${t.rarity}">${RARITY[t.rarity].label}</span> <span class="tag type">${TYPES[t.type]}</span><div class="troll">${esc(t.text)}</div>`;
 
   function renderList() {
-    const order = { epic: 0, rare: 1, normal: 2 };
-    $("#trollList").innerHTML = [...TROLLS].sort((a, b) => order[a.rarity] - order[b.rarity])
-      .map((t) => `<li><span class="tag ${t.rarity}">${RARITY[t.rarity].label}</span>${esc(t.text)}</li>`).join("");
+    $("#trollList").innerHTML = Object.entries(RARITY).map(([k, r]) => {
+      const list = TROLLS.filter((t) => t.rarity === k);
+      return `<li class="group"><span class="tag ${k}">${r.label}</span>（${list.length}件・${r.weight}%）</li>` +
+        list.map((t) => `<li><span class="grow">${esc(t.text)}</span><span class="tag type">${TYPES[t.type]}</span></li>`).join("");
+    }).join("");
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -111,7 +113,7 @@
     r.players.forEach((p, i) => {
       const x = x0 + i * (cw + gap), y = 130, role = ROLES[p.agent.role];
       g.fillStyle = "#1e1a2e"; roundRect(g, x, y, cw, 420, 16); g.fill();
-      g.strokeStyle = p.troll && r.mode !== "wolf" && p.troll.rarity === "epic" ? "#ffd23f" : "#352f4d"; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = p.troll && r.mode !== "wolf" && ["epic","legend"].includes(p.troll.rarity) ? "#ffd23f" : "#352f4d"; g.lineWidth = 2; g.stroke();
       g.fillStyle = role.color; g.beginPath(); g.arc(x + cw / 2, y + 70, 46, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#14111f"; g.font = "900 40px sans-serif"; g.fillText([...p.agent.name][0], x + cw / 2, y + 84);
       g.fillStyle = "#9c96b8"; g.font = "16px sans-serif"; g.fillText(p.name, x + cw / 2, y + 150);
