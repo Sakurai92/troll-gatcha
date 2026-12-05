@@ -7,6 +7,20 @@
   };
   const save = () => localStorage.setItem(STORE + "2", JSON.stringify(state));
 
+  // ---- エージェント一覧（valorant-api.com から取得。失敗時は data.js の AGENTS を使う） ----
+  let agentPool = AGENTS;
+  const ROLE_KEYS = { "デュエリスト": "duelist", "イニシエーター": "initiator", "コントローラー": "controller", "センチネル": "sentinel",
+    Duelist: "duelist", Initiator: "initiator", Controller: "controller", Sentinel: "sentinel" };
+  const agentsReady = fetch("https://valorant-api.com/v1/agents?language=ja-JP&isPlayableCharacter=true")
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then(({ data }) => {
+      const list = data.filter((a) => a.isPlayableCharacter && a.role).map((a) => ({
+        name: a.displayName, role: ROLE_KEYS[a.role.displayName] || "duelist", icon: a.displayIcon,
+      }));
+      if (list.length >= 5) agentPool = list;
+    })
+    .catch((e) => console.warn("エージェント情報を取得できませんでした。頭文字アイコンで表示します。", e));
+
   // ---- 乱数ユーティリティ ----
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pickRarity = () => {
@@ -49,7 +63,7 @@
 
   // ---- 抽選 ----
   function roll() {
-    const agents = shuffle(AGENTS).slice(0, 5);
+    const agents = shuffle(agentPool).slice(0, 5);
     const names = state.names.map((n, i) => n.trim() || `プレイヤー${i + 1}`);
     let targets;
     if (state.mode === "wolf") {
@@ -104,7 +118,9 @@
         bottom = `<div class="none">${p.exempt ? "免除" : "縛りなし"}</div>`;
       }
       return `<div class="card ${r.mode !== "wolf" && p.troll ? "r-" + p.troll.rarity : ""}" style="animation-delay:${i * 0.15}s">
-        <div class="avatar" style="background:${role.color}">${esc([...p.agent.name][0])}</div>
+        <div class="avatar" style="background:${role.color}">${p.agent.icon
+          ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" onerror="this.replaceWith('${esc([...p.agent.name][0])}')">`
+          : esc([...p.agent.name][0])}</div>
         <div class="pname">${esc(p.name)}</div>
         <div class="agent">${esc(p.agent.name)}</div>
         <div class="role">${role.label}</div>
@@ -127,8 +143,14 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   // ---- 画像保存（canvasに直接描画） ----
-  function saveImage() {
+  const loadImg = (src) => new Promise((res) => {
+    if (!src) return res(null);
+    const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+  });
+  async function saveImage() {
     const r = state.result; if (!r) return;
+    const icons = await Promise.all(r.players.map((p) => loadImg(p.agent.icon)));
     const W = 1200, H = 630, c = document.createElement("canvas");
     c.width = W; c.height = H; const g = c.getContext("2d");
     const grad = g.createLinearGradient(0, 0, W, H);
@@ -142,7 +164,12 @@
       g.fillStyle = "#1e1a2e"; roundRect(g, x, y, cw, 420, 16); g.fill();
       g.strokeStyle = p.troll && r.mode !== "wolf" && ["SSR","UR"].includes(p.troll.rarity) ? "#ffd23f" : "#352f4d"; g.lineWidth = 2; g.stroke();
       g.fillStyle = role.color; g.beginPath(); g.arc(x + cw / 2, y + 70, 46, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#14111f"; g.font = "900 40px sans-serif"; g.fillText([...p.agent.name][0], x + cw / 2, y + 84);
+      if (icons[i]) {
+        g.save(); g.beginPath(); g.arc(x + cw / 2, y + 70, 46, 0, Math.PI * 2); g.clip();
+        g.drawImage(icons[i], x + cw / 2 - 46, y + 24, 92, 92); g.restore();
+      } else {
+        g.fillStyle = "#14111f"; g.font = "900 40px sans-serif"; g.fillText([...p.agent.name][0], x + cw / 2, y + 84);
+      }
       g.fillStyle = "#9c96b8"; g.font = "16px sans-serif"; g.fillText(p.name, x + cw / 2, y + 150);
       g.fillStyle = "#ece9f7"; g.font = "900 24px sans-serif"; g.fillText(p.agent.name, x + cw / 2, y + 185);
       g.fillStyle = "#9c96b8"; g.font = "13px sans-serif"; g.fillText(role.label, x + cw / 2, y + 208);
@@ -155,7 +182,9 @@
       wrap(g, text, cw - 30).forEach((line, k) => g.fillText(line, x + cw / 2, y + 295 + k * 26));
     });
     const a = document.createElement("a");
-    a.download = "chaos-draft.png"; a.href = c.toDataURL("image/png"); a.click();
+    a.download = "chaos-draft.png";
+    try { a.href = c.toDataURL("image/png"); } catch (e) { alert("アイコン画像の都合で保存できませんでした。もう一度お試しください。"); return; }
+    a.click();
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function wrap(g, text, max) { const lines = []; let cur = ""; for (const ch of text) { if (g.measureText(cur + ch).width > max) { lines.push(cur); cur = ch; } else cur += ch; } if (cur) lines.push(cur); return lines.slice(0, 7); }
@@ -193,7 +222,7 @@
   });
   document.addEventListener("click", (e) => {
     const t = e.target;
-    if (t.id === "rollBtn") { if (!roll()) return; location.hash === "#/result" ? renderResult() : (location.hash = "#/result"); }
+    if (t.id === "rollBtn") { agentsReady.then(() => { if (!roll()) return; location.hash === "#/result" ? renderResult() : (location.hash = "#/result"); }); }
     if (t.id === "againBtn") { if (roll()) renderResult(); }
     if (t.id === "saveBtn") saveImage();
     if (t.id === "shareBtn") share();
