@@ -31,6 +31,10 @@ jobs:
           jq '[.data[] | select(.isPlayableCharacter and .role != null)
                | {name: .displayName, role: .role.displayName, icon: ("icons/" + .uuid + ".png")}]
               | sort_by(.name)' /tmp/raw.json > agents.json
+          pip install --quiet pillow
+          python3 -c "from PIL import Image; import glob
+          for p in glob.glob('icons/*.png'):
+              im = Image.open(p); im.thumbnail((256, 256), Image.LANCZOS); im.save(p, optimize=True)"
           echo "agents: $(jq length agents.json)"
 
       - name: Commit changes
