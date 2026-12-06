@@ -122,7 +122,7 @@
       }
       return `<div class="card ${r.mode !== "wolf" && p.troll ? "r-" + p.troll.rarity : ""}" style="animation-delay:${i * 0.15}s">
         <div class="avatar" style="background:${role.color}">${p.agent.icon
-          ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" onerror="this.replaceWith('${esc([...p.agent.name][0])}')">`
+          ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" crossorigin="anonymous" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}else{this.replaceWith('${esc([...p.agent.name][0])}')}">`
           : esc([...p.agent.name][0])}</div>
         <div class="info"><div class="pname">${esc(p.name)}</div>
         <div class="agent">${esc(p.agent.name)}</div>
@@ -146,11 +146,19 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   // ---- 画像保存（canvasに直接描画） ----
-  const loadImg = (src) => new Promise((res) => {
-    if (!src) return res(null);
+  // 画像保存用：CORS付きで読み込む。キャッシュ由来の失敗に備えて、fetch → キャッシュ回避URL の順に再挑戦する
+  const imgFrom = (src) => new Promise((res) => {
     const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
   });
+  const loadImg = async (src) => {
+    if (!src) return null;
+    try {
+      const r = await fetch(src, { mode: "cors", cache: "no-store" });
+      if (r.ok) { const im = await imgFrom(URL.createObjectURL(await r.blob())); if (im) return im; }
+    } catch (e) { /* 次の方法へ */ }
+    return (await imgFrom(src + (src.includes("?") ? "&" : "?") + "cors=1")) || null;
+  };
   async function saveImage() {
     const r = state.result; if (!r) return;
     const icons = await Promise.all(r.players.map((p) => loadImg(p.agent.icon)));
@@ -184,6 +192,14 @@
       g.fillStyle = "#ece9f7"; g.font = "bold 18px sans-serif";
       wrap(g, text, cw - 30).forEach((line, k) => g.fillText(line, x + cw / 2, y + 295 + k * 26));
     });
+    let blob = null;
+    try { blob = await new Promise((r) => c.toBlob(r, "image/png")); } catch (e) { blob = null; }
+    if (blob && navigator.canShare) {
+      const file = new File([blob], "chaos-draft.png", { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+      }
+    }
     const a = document.createElement("a");
     a.download = "chaos-draft.png";
     try { a.href = c.toDataURL("image/png"); } catch (e) { alert("アイコン画像の都合で保存できませんでした。もう一度お試しください。"); return; }
