@@ -11,14 +11,16 @@
   let agentPool = AGENTS;
   const ROLE_KEYS = { "デュエリスト": "duelist", "イニシエーター": "initiator", "コントローラー": "controller", "センチネル": "sentinel",
     Duelist: "duelist", Initiator: "initiator", Controller: "controller", Sentinel: "sentinel" };
-  const agentsReady = fetch("https://valorant-api.com/v1/agents?language=ja-JP&isPlayableCharacter=true")
+  const toAgents = (list) => list.map((a) => ({ name: a.name, role: ROLE_KEYS[a.role] || "duelist", icon: a.icon }));
+  // 1) リポジトリ内の agents.json（GitHub Actions が更新。アイコンも同じサイトから配信されるので画像保存OK）
+  // 2) だめなら valorant-api.com を直接（表示はできるが、画像保存にアイコンが入らないことがある）
+  const agentsReady = fetch("agents.json", { cache: "no-cache" })
     .then((r) => r.ok ? r.json() : Promise.reject(r.status))
-    .then(({ data }) => {
-      const list = data.filter((a) => a.isPlayableCharacter && a.role).map((a) => ({
-        name: a.displayName, role: ROLE_KEYS[a.role.displayName] || "duelist", icon: a.displayIcon,
-      }));
-      if (list.length >= 5) agentPool = list;
-    })
+    .catch(() => fetch("https://valorant-api.com/v1/agents?language=ja-JP&isPlayableCharacter=true")
+      .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+      .then(({ data }) => data.filter((a) => a.isPlayableCharacter && a.role)
+        .map((a) => ({ name: a.displayName, role: a.role.displayName, icon: a.displayIcon }))))
+    .then((list) => { const l = toAgents(list); if (l.length >= 5) agentPool = l; })
     .catch((e) => console.warn("エージェント情報を取得できませんでした。頭文字アイコンで表示します。", e));
 
   // ---- 乱数ユーティリティ ----
@@ -122,7 +124,7 @@
       }
       return `<div class="card ${r.mode !== "wolf" && p.troll ? "r-" + p.troll.rarity : ""}" style="animation-delay:${i * 0.15}s">
         <div class="avatar" style="background:${role.color}">${p.agent.icon
-          ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" crossorigin="anonymous" onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}else{this.replaceWith('${esc([...p.agent.name][0])}')}">`
+          ? `<img src="${esc(p.agent.icon)}" alt="${esc(p.agent.name)}" ${/^https?:/.test(p.agent.icon) ? 'crossorigin="anonymous"' : ""} onerror="if(this.crossOrigin){this.removeAttribute('crossorigin');this.src=this.src}else{this.replaceWith('${esc([...p.agent.name][0])}')}">`
           : esc([...p.agent.name][0])}</div>
         <div class="info"><div class="pname">${esc(p.name)}</div>
         <div class="agent">${esc(p.agent.name)}</div>

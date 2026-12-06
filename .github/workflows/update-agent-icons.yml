@@ -1,0 +1,46 @@
+# valorant-api.com からエージェント情報とアイコンを取得し、リポジトリに保存する。
+# 同じサイト（GitHub Pages）から配信することで、画像保存時の CORS 問題を避ける。
+name: Update agent icons
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1" # 毎週月曜 12:17 JST
+  push:
+    branches: [main]
+    paths: [".github/workflows/update-agent-icons.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download agents and icons
+        run: |
+          set -euo pipefail
+          curl -sSf "https://valorant-api.com/v1/agents?language=ja-JP&isPlayableCharacter=true" -o /tmp/raw.json
+          mkdir -p icons
+          jq -r '.data[] | select(.isPlayableCharacter and .role != null) | "\(.uuid) \(.displayIcon)"' /tmp/raw.json |
+          while read -r uuid url; do
+            curl -sSf "$url" -o "icons/$uuid.png"
+          done
+          jq '[.data[] | select(.isPlayableCharacter and .role != null)
+               | {name: .displayName, role: .role.displayName, icon: ("icons/" + .uuid + ".png")}]
+              | sort_by(.name)' /tmp/raw.json > agents.json
+          echo "agents: $(jq length agents.json)"
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agents.json icons
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update agent icons from valorant-api.com"
+            git push
+          fi
