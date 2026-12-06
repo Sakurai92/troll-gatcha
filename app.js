@@ -3,7 +3,7 @@
   const STORE = "chaosdraft";
   let state = JSON.parse(localStorage.getItem(STORE + "2") || "null") || {
     names: ["", "", "", "", ""], exempt: [false, false, false, false, false],
-    mode: "normal", count: 2, boost: 0, cats: [true, true, true, true, true, true], result: null,
+    mode: "normal", count: 2, boost: 0, ur: 0, cats: [true, true, true, true, true, true], result: null,
   };
   const save = () => localStorage.setItem(STORE + "2", JSON.stringify(state));
 
@@ -48,12 +48,13 @@
     }
     return { rarity: "UR", parts: [a, b], text: `${a.text} ＋ ${b.text}` };
   };
-  const pickTrolls = (n, high = 0) => {
+  const pickTrolls = (n, high = 0, ur = 0) => {
     const pool = TROLLS.filter((t) => state.cats[t.cat]);
     const used = new Set(), out = [];
     let guard = 0;
     while (out.length < n && guard++ < 1000) {
-      const r = pickRarity(out.length < high && guard < 300); // SSR以上が足りなければ通常抽選に戻す
+      // 先頭から UR確定 → SSR以上確定 → 通常 の順。足りなければ通常抽選に戻す
+      const r = out.length < ur && guard < 300 ? "UR" : pickRarity(out.length < high && guard < 300);
       const avail = pool.filter((t) => !used.has(t.text));
       let t;
       if (r === "UR") t = makeUR(avail);
@@ -77,7 +78,8 @@
       targets = shuffle(eligible).slice(0, Math.min(state.count, eligible.length));
     }
     if (!state.cats.some(Boolean)) { alert("カテゴリを1つ以上選んでください"); return false; }
-    const trolls = pickTrolls(targets.length, Math.min(state.boost || 0, targets.length));
+    const ur = Math.min(state.ur || 0, targets.length);
+    const trolls = pickTrolls(targets.length, Math.max(Math.min(state.boost || 0, targets.length), ur), ur);
     state.result = {
       mode: state.mode,
       players: names.map((name, i) => {
@@ -100,6 +102,7 @@
     document.querySelector(`input[name=mode][value=${state.mode}]`).checked = true;
     $("#trollCount").value = state.count;
     $("#boost").value = state.boost || 0;
+    $("#ur").value = state.ur || 0;
     $("#cats").innerHTML = CATEGORIES.map((c) => `<label class="toggle"><input type="checkbox" data-cat="${c.id}" ${state.cats[c.id] ? "checked" : ""}>${c.name}${c.control ? "（カスタム向け）" : ""}</label>`).join("");
     syncMode();
   }
@@ -239,6 +242,7 @@
     if (t.name === "mode") { state.mode = t.value; syncMode(); }
     if (t.id === "trollCount") state.count = +t.value;
     if (t.id === "boost") state.boost = +t.value;
+    if (t.id === "ur") state.ur = +t.value;
     if (t.dataset.cat !== undefined) state.cats[+t.dataset.cat] = t.checked;
     save();
   });
